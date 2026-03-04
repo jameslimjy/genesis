@@ -1,0 +1,95 @@
+{
+  "network": "localhost",
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "timestamp": "2026-03-04T07:24:07.532Z",
+  "contracts": {
+    "stablecoin": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "navOracle": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "assetPool": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "rebalanceEngine": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9"
+  },
+  "stocks": {
+    "TSLA": {
+      "address": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+      "name": "Tesla Inc",
+      "price": "250000000000000000000"
+    },
+    "AAPL": {
+      "address": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+      "name": "Apple Inc",
+      "price": "180000000000000000000"
+    },
+    "MSFT": {
+      "address": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+      "name": "Microsoft Corp",
+      "price": "400000000000000000000"
+    },
+    "GOOGL": {
+      "address": "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e",
+      "name": "Alphabet Inc",
+      "price": "140000000000000000000"
+    },
+    "AMZN": {
+      "address": "0x0DCd1Bf9A1b36cE34237eEaFef220932846BCD82",
+      "name": "Amazon.com Inc",
+      "price": "185000000000000000000"
+    },
+    "NVDA": {
+      "address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+      "name": "NVIDIA Corp",
+      "price": "500000000000000000000"
+    },
+    "META": {
+      "address": "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE",
+      "name": "Meta Platforms",
+      "price": "350000000000000000000"
+    },
+    "JPM": {
+      "address": "0x3Aa5ebB10DC797CAC828524e59A333d0A371443c",
+      "name": "JPMorgan Chase",
+      "price": "200000000000000000000"
+    },
+    "V": {
+      "address": "0x59b670e9fA9D0A427751Af201D676719a970857b",
+      "name": "Visa Inc",
+      "price": "280000000000000000000"
+    },
+    "JNJ": {
+      "address": "0x322813Fd9A801c5507c9de605d63CEA4f2CE6c44",
+      "name": "Johnson & Johnson",
+      "price": "160000000000000000000"
+    }
+  },
+  "funds": [
+    {
+      "name": "Genesis Fund A - Tech Growth",
+      "symbol": "GFA",
+      "address": "0x09635F643e140090A9A8Dcd712eD6285858ceBef",
+      "fundTokenAddress": "0x7a2088a1bFc9d81c55368AE168C2C02570cB814F",
+      "manager": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+    },
+    {
+      "name": "Genesis Fund B - Balanced",
+      "symbol": "GFB",
+      "address": "0xE6E340D132b5f46d1e472DebcD681B2aBc16e57E",
+      "fundTokenAddress": "0x67d269191c92Caf3cD7723F116c85e6E9bf55933",
+      "manager": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+    },
+    {
+      "name": "Genesis Fund C - Blue Chip",
+      "symbol": "GFC",
+      "address": "0x9E545E3C0baAB3E08CdfD552C960A1050f373042",
+      "fundTokenAddress": "0x84eA74d481Ee0A5332c457a4d796187F6Ba67fEB",
+      "manager": "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
+    }
+  ],
+  "demoAccounts": {
+    "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "fundManagerA": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "fundManagerB": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "fundManagerC": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+    "investor1": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+    "investor2": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "investor3": "0x976EA74026E726554dB657fA54763abd0C3a0aa9"
+  }
+}

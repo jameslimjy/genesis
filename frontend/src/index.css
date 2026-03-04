@@ -1,0 +1,201 @@
+/* Import monospace font from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+/* Terminal base styles */
+body {
+  background-color: #0a0a0a;
+  color: #4169e1;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Bump base font size so all rem values scale up — makes text more readable */
+  font-size: 20px;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4169e1 #1a1a1a;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #4169e1;
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #3152b8;
+}
+
+/* Terminal utility classes */
+.terminal-glow {
+  /* Removed glow effect */
+}
+
+.terminal-border {
+  border: 1px solid #1a2a4a;
+  box-shadow: 0 0 10px rgba(65, 105, 225, 0.1);
+}
+
+.terminal-panel {
+  background-color: #1a1a1a;
+  border: 1px solid #1a2a4a;
+  border-radius: 0.25rem;
+  padding: 1rem;
+  box-shadow: 0 0 10px rgba(65, 105, 225, 0.1);
+}
+
+.terminal-input {
+  background-color: #0a0a0a;
+  border: 1px solid #1a2a4a;
+  color: #4169e1;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.terminal-input:focus {
+  outline: none;
+  border-color: #4169e1;
+  box-shadow: 0 0 20px rgba(65, 105, 225, 0.3);
+}
+
+.terminal-input::placeholder {
+  color: rgba(65, 105, 225, 0.5);
+}
+
+.terminal-button {
+  background-color: #0a0a0a;
+  border: 1px solid #4169e1;
+  color: #4169e1;
+  font-family: 'JetBrains Mono', monospace;
+  transition: all 0.2s;
+}
+
+.terminal-button:hover:not(:disabled) {
+  background-color: #4169e1;
+  color: #0a0a0a;
+}
+
+.terminal-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.terminal-button-danger {
+  background-color: #0a0a0a;
+  border: 1px solid #ff3333;
+  color: #ff3333;
+}
+
+.terminal-button-danger:hover:not(:disabled) {
+  background-color: #ff3333;
+  color: #0a0a0a;
+}
+
+.terminal-button-success {
+  background-color: #0a0a0a;
+  border: 1px solid #22cc44;
+  color: #22cc44;
+}
+
+.terminal-button-success:hover:not(:disabled) {
+  background-color: #22cc44;
+  color: #0a0a0a;
+}
+
+.terminal-button-warning {
+  background-color: #0a0a0a;
+  border: 1px solid #ffcc00;
+  color: #ffcc00;
+}
+
+.terminal-button-warning:hover:not(:disabled) {
+  background-color: #ffcc00;
+  color: #0a0a0a;
+}
+
+.terminal-header {
+  color: #4169e1;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+/* Keyframe animations */
+@keyframes cursor-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.cursor-blink::after {
+  content: '█';
+  animation: cursor-blink 1s step-end infinite;
+}
+
+.animate-cursor-blink {
+  animation: cursor-blink 1s step-end infinite;
+}
+
+/* Pulsing border for active buttons */
+@keyframes pulse-border {
+  0%, 100% { box-shadow: 0 0 4px rgba(255, 170, 0, 0.4); }
+  50% { box-shadow: 0 0 12px rgba(255, 170, 0, 0.8); }
+}
+
+/* Minimap: pulsing opacity for the trading/closed status dot */
+@keyframes pulse-opacity {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Minimap: expanding ring when a node is activated */
+@keyframes node-ping {
+  0% { r: 10; opacity: 0.8; }
+  100% { r: 20; opacity: 0; }
+}
+
+/* Wizard: slide-in for each step panel */
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.step-panel {
+  animation: slide-in 0.25s ease-out forwards;
+}
+
+/* Day phase badge glow */
+@keyframes badge-glow {
+  0%, 100% { box-shadow: 0 0 4px rgba(34, 204, 68, 0.3); }
+  50%       { box-shadow: 0 0 10px rgba(34, 204, 68, 0.7); }
+}
+
+/* Fund overview NAV refresh: fade out then fade back in with a subtle scale */
+@keyframes nav-refresh {
+  0%   { opacity: 1;    transform: scale(1);     }
+  25%  { opacity: 0.08; transform: scale(0.985); }
+  60%  { opacity: 0.08; transform: scale(0.985); }
+  100% { opacity: 1;    transform: scale(1);     }
+}
+
+.nav-refresh {
+  animation: nav-refresh 0.75s ease-in-out forwards;
+}
