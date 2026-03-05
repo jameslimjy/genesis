@@ -15,6 +15,7 @@ export default function DealingCutoffWizard() {
     fundHoldings, getNavPerToken, getFundTotalSupply,
     triggerAnimation,
     setTokenPriceFlash, setTokenSupplyFlash, setProjectedTokenSupply,
+    setAnimationEvents,
   } = useApp();
 
   const [step, setStep]               = useState(0); // 0 = not started, 1–7 = wizard steps
@@ -99,12 +100,13 @@ export default function DealingCutoffWizard() {
       return { symbol: fund.symbol, needs: fNeeds, internalFilled, externalNeeded };
     });
 
-    const intValue = internalTransfers.reduce((s, t) => s + t.qty * (stockPrices[t.stock] || 0), 0);
-    const extValue = externalTrades.reduce((s, t)    => s + t.qty * (stockPrices[t.stock] || 0), 0);
-    const total = intValue + extValue;
+    // Use share counts (not $ values) for the netting summary display
+    const intShares = internalTransfers.reduce((s, t) => s + t.qty, 0);
+    const extShares = externalTrades.reduce((s, t)    => s + t.qty, 0);
+    const totalShares = intShares + extShares;
 
-    return { internalTransfers, externalTrades, fundBreakdown, intValue, extValue,
-      savings: total > 0 ? ((intValue / total) * 100).toFixed(1) : '0.0' };
+    return { internalTransfers, externalTrades, fundBreakdown, intShares, extShares,
+      savings: totalShares > 0 ? ((intShares / totalShares) * 100).toFixed(1) : '0.0' };
   };
 
   // ---- Render: pre-cutoff (trading phase) ----
@@ -170,6 +172,7 @@ export default function DealingCutoffWizard() {
           currentDay={currentDay} completeDay={completeDay}
           setTokenPriceFlash={setTokenPriceFlash} setTokenSupplyFlash={setTokenSupplyFlash}
           setProjectedTokenSupply={setProjectedTokenSupply}
+          setAnimationEvents={setAnimationEvents}
         />
       </div>
     </div>
@@ -184,7 +187,8 @@ function WizardContent({ step, setStep, funds, stocks, stockPrices, prevStockPri
   tradesExecuted, setTradesExecuted, executionDetails, setExecutionDetails,
   processNavStrike, applyInternalNetting, executeExternalTrades,
   setRebalanceNeeds, currentDay, completeDay,
-  setTokenPriceFlash, setTokenSupplyFlash, setProjectedTokenSupply }) {
+  setTokenPriceFlash, setTokenSupplyFlash, setProjectedTokenSupply,
+  setAnimationEvents }) {
 
   const Next = ({ label = 'NEXT STEP →', disabled = false, onClick }) => (
     <button onClick={onClick || (() => setStep(s => s + 1))} disabled={disabled}
@@ -204,7 +208,12 @@ function WizardContent({ step, setStep, funds, stocks, stockPrices, prevStockPri
       {pendingRedemptions.map(r => (
         <div key={r.id} style={{ color: '#ff3333' }}>RED  {r.actor} ← {r.fund}  {r.shares} shares</div>
       ))}
-      <Next label="FETCH PRICES FROM ORACLE →" />
+      <Next label="FETCH PRICES FROM ORACLE →" onClick={() => {
+        // Animate oracle → pool to show price data flowing into the pool
+        const now = Date.now();
+        setAnimationEvents([{ id: now, from: 'oracle', to: 'pool', type: 'priceUpdate', ts: now }]);
+        setStep(s => s + 1);
+      }} />
     </div>
   );
 
@@ -228,7 +237,16 @@ function WizardContent({ step, setStep, funds, stocks, stockPrices, prevStockPri
           </div>
         );
       })}
-      <Next label="CALCULATE FUND NAV →" />
+      <Next label="CALCULATE FUND NAV →" onClick={() => {
+        // Glow all three fund nodes to signal NAV is being struck across the pool
+        const now = Date.now();
+        setAnimationEvents([
+          { id: now,     from: 'gfa', to: 'gfa', type: 'navStrike', ts: now },
+          { id: now + 1, from: 'gfb', to: 'gfb', type: 'navStrike', ts: now },
+          { id: now + 2, from: 'gfc', to: 'gfc', type: 'navStrike', ts: now },
+        ]);
+        setStep(s => s + 1);
+      }} />
     </div>
   );
 
@@ -337,8 +355,8 @@ function WizardContent({ step, setStep, funds, stocks, stockPrices, prevStockPri
         ))}
 
       <div style={{ borderTop: '1px solid #1a2a4a', marginTop: '0.5rem', paddingTop: '0.4rem', marginBottom: '0.4rem' }}>
-        <div style={{ color: '#22cc44' }}>Internal value: ${savedNetting.intValue.toFixed(0)}</div>
-        <div style={{ color: '#ffaa00' }}>External value: ${savedNetting.extValue.toFixed(0)}</div>
+        <div style={{ color: '#22cc44' }}>Internal netting possible: {savedNetting.intShares.toFixed(2)} shares</div>
+        <div style={{ color: '#ffaa00' }}>External netting required: {savedNetting.extShares.toFixed(2)} shares</div>
         <div style={{ color: '#4169e1', fontWeight: 'bold' }}>Savings: {savedNetting.savings}% routed internally</div>
       </div>
 

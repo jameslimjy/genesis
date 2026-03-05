@@ -234,6 +234,7 @@ export const AppProvider = ({ children }) => {
           setPendingSubscriptions(p => [...p, {
             id: Date.now() + idx, addr: account.address, actor: account.name,
             fund: order.fund, amount: order.amount, indicativeNav: tokenPrice, indicativeShares,
+            accountKey: order.accountKey,
           }]);
           setTransactions(p => [{ id: Date.now() + idx, ts: new Date().toLocaleTimeString(),
             type: 'PENDING_SUB', actor: account.name, addr: account.address,
@@ -248,6 +249,7 @@ export const AppProvider = ({ children }) => {
           setPendingRedemptions(p => [...p, {
             id: Date.now() + idx + 500, addr: account.address, actor: account.name,
             fund: order.fund, shares: order.shares, indicativeNav: tokenPrice, indicativeUsdc,
+            accountKey: order.accountKey,
           }]);
           setTransactions(p => [{ id: Date.now() + idx + 500, ts: new Date().toLocaleTimeString(),
             type: 'PENDING_RED', actor: account.name, addr: account.address,
@@ -268,7 +270,7 @@ export const AppProvider = ({ children }) => {
     setDayPhase('cutoff');
     addTransaction({ type: 'CUTOFF', actor: 'System', addr: '', fund: 'ALL', amount: 0,
       details: `Day ${day} dealing cutoff — EOD prices applied, no new orders accepted` });
-    triggerAnimation('oracle', 'pool', 'priceUpdate');
+    // No animation fired here — the Minimap handles the wall animation directly on dayPhase change.
   };
 
   // Advance to next day after wizard completes
@@ -384,10 +386,23 @@ export const AppProvider = ({ children }) => {
     });
     setPoolCash(prev => prev + poolDelta);
     setTransactions(prev => [...newTxs, ...prev]);
+
+    // Fire fund → investor animations for every settled order (tokens flowing out to investors).
+    // Built before clearing pending arrays so the values are still available.
+    // All events are set at once so the Minimap processes them in a single effect run.
+    const mintBurnEvents = [
+      ...pendingSubscriptions.map(sub => ({
+        from: sub.fund.toLowerCase(), to: sub.accountKey, type: 'subscribe',
+      })),
+      ...pendingRedemptions.map(red => ({
+        from: red.fund.toLowerCase(), to: red.accountKey, type: 'redeem',
+      })),
+    ].filter(e => e.to); // guard against orders without an accountKey
+    if (mintBurnEvents.length > 0) setAnimationEvents(mintBurnEvents);
+
     setPendingSubscriptions([]);
     setPendingRedemptions([]);
     setPendingCash({ GFA: 0, GFB: 0, GFC: 0 });
-    triggerAnimation('pool', 'internal', 'navStrike');
   };
 
   // ---------- Apply internal netting — called from wizard INTERNAL NETTING button ----------
@@ -424,11 +439,11 @@ export const AppProvider = ({ children }) => {
       return next;
     });
 
-    // Animate each fund-to-fund transfer in the network map
-    internalTransfers.forEach(t => {
-      triggerAnimation(t.from.toLowerCase(), t.to.toLowerCase(), 'internalTransfer');
-    });
-  }, [triggerAnimation]);
+    // Replace the entire animationEvents array with just the pool event so previous
+    // fund→investor glows from MINT & BURN are wiped before the Minimap re-renders.
+    // (triggerAnimation appends, which would re-activate old events — direct set avoids that.)
+    setAnimationEvents([{ id: Date.now(), from: 'pool', to: 'pool', type: 'internalTransfer', ts: Date.now() }]);
+  }, []);
 
   // ---------- Execute external trades — called from wizard EXECUTE EXTERNAL TRADES button ----------
   // Internal netting is already applied; this only handles external broker trades.
@@ -510,7 +525,7 @@ export const AppProvider = ({ children }) => {
     rebalanceNeeds, setRebalanceNeeds,
     currentDay, dayPhase,
     loadScriptedDay, triggerCutoff, completeDay,
-    animationEvents, triggerAnimation,
+    animationEvents, triggerAnimation, setAnimationEvents,
     computeNav, getNavPerToken, getFundTotalSupply,
     tokenPriceFlash,      setTokenPriceFlash,
     tokenSupplyFlash,     setTokenSupplyFlash,

@@ -199,3 +199,20 @@ html, body, #root {
 .nav-refresh {
   animation: nav-refresh 0.75s ease-in-out forwards;
 }
+
+/* Dealing cutoff wall — sweeps left→right then pulses */
+@keyframes wall-sweep-in {
+  0%   { opacity: 0; transform: scaleX(0); transform-origin: left center; }
+  60%  { opacity: 1; transform: scaleX(1); transform-origin: left center; }
+  100% { opacity: 1; transform: scaleX(1); transform-origin: left center; }
+}
+@keyframes wall-pulse {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 1;   }
+}
+.wall-sweep {
+  animation: wall-sweep-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.wall-pulse {
+  animation: wall-pulse 2s ease-in-out infinite;
+}
