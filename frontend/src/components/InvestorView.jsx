@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import TransactionLog from './TransactionLog';
 import Minimap from './Minimap';
+import ExplorerLink from './explorer/ExplorerLink';
 
 // Investor View — Portfolio overview, fund cards, subscribe/redeem, and transaction history
 // Layout: 3 outer columns
@@ -75,6 +76,13 @@ function PortfolioPanel({ holdings, addr }) {
       <div style={{ fontSize: '0.75rem', color: '#3152b8', marginBottom: '0.5rem' }}>
         &gt; MY_WALLET
       </div>
+
+      {/* Wallet address — clickable link to explorer */}
+      {addr && (
+        <div style={{ fontSize: '0.6rem', marginBottom: '0.5rem' }}>
+          <ExplorerLink type="address" value={addr} style={{ fontSize: '0.6rem' }} />
+        </div>
+      )}
 
       {/* USDC cash balance */}
       <div className="flex justify-between" style={{ fontSize: '0.75rem', marginBottom: '0.25rem' }}>

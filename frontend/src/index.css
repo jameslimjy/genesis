@@ -216,3 +216,35 @@ html, body, #root {
 .wall-pulse {
   animation: wall-pulse 2s ease-in-out infinite;
 }
+
+/* ─── Explorer link styles (links to external Blockscout) ─── */
+
+.explorer-link {
+  color: #4169e1;
+  text-decoration: none;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.explorer-link:hover {
+  color: #6b8cff;
+  text-decoration: underline;
+}
+
+.copy-button {
+  background: none;
+  border: 1px solid transparent;
+  color: #3152b8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.15rem;
+  transition: all 0.15s;
+}
+
+.copy-button:hover {
+  color: #4169e1;
+  border-color: #1a2a4a;
+}

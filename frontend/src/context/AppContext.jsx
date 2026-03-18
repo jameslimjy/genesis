@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback } from 'react';
+import * as blockchain from '../services/blockchain.js';
 
 const AppContext = createContext();
 
@@ -199,8 +200,16 @@ export const AppProvider = ({ children }) => {
   const updateFundDescription = (symbol, desc) =>
     setFundDescriptions(prev => ({ ...prev, [symbol]: desc }));
 
-  const addTransaction = (tx) =>
-    setTransactions(prev => [{ id: Date.now(), ts: new Date().toLocaleTimeString(), ...tx }, ...prev]);
+  const addTransaction = (tx) => {
+    const txId = tx.id || Date.now();
+    setTransactions(prev => [{ id: txId, ts: new Date().toLocaleTimeString(), ...tx }, ...prev]);
+    return txId;
+  };
+
+  // Patch a transaction hash onto an existing transaction entry (used by dual-write blockchain calls)
+  const updateTransactionHash = useCallback((txId, txHash) => {
+    setTransactions(prev => prev.map(tx => tx.id === txId ? { ...tx, txHash } : tx));
+  }, []);
 
   // Push an animation event to the queue — minimap reads this to trigger glows/particles
   const triggerAnimation = useCallback((from, to, type) => {
@@ -268,9 +277,14 @@ export const AppProvider = ({ children }) => {
     setPrevStockPrices({ ...stockPrices });
     setStockPrices(newPrices);
     setDayPhase('cutoff');
-    addTransaction({ type: 'CUTOFF', actor: 'System', addr: '', fund: 'ALL', amount: 0,
+    const txId = addTransaction({ type: 'CUTOFF', actor: 'System', addr: '', fund: 'ALL', amount: 0,
       details: `Day ${day} dealing cutoff — EOD prices applied, no new orders accepted` });
     // No animation fired here — the Minimap handles the wall animation directly on dayPhase change.
+
+    // Dual-write: update oracle prices on-chain
+    blockchain.updatePrices(newPrices)
+      .then(({ txHash }) => updateTransactionHash(txId, txHash))
+      .catch(err => console.warn('[blockchain] updatePrices failed:', err.message));
   };
 
   // Advance to next day after wizard completes
@@ -306,11 +320,16 @@ export const AppProvider = ({ children }) => {
       id: Date.now(), addr, actor: currentAccount.name,
       fund: fundSymbol, amount: usdcAmount, indicativeNav: tokenPrice, indicativeShares,
     }]);
-    addTransaction({ type: 'PENDING_SUB', actor: currentAccount.name, addr,
+    const txId = addTransaction({ type: 'PENDING_SUB', actor: currentAccount.name, addr,
       fund: fundSymbol, amount: usdcAmount,
       details: `PENDING — $${usdcAmount.toLocaleString()} deposited (indicative: ~${indicativeShares.toFixed(2)} tokens @ $${tokenPrice.toFixed(2)}/token)`,
     });
     if (accountKey) triggerAnimation(accountKey, fundSymbol.toLowerCase(), 'subscribe');
+
+    // Dual-write: fire real blockchain transaction in background
+    blockchain.subscribe(addr, fundSymbol, usdcAmount)
+      .then(({ txHash }) => updateTransactionHash(txId, txHash))
+      .catch(err => console.warn('[blockchain] subscribe failed:', err.message));
   };
 
   const redeemFund = (fundSymbol, sharesToRedeem) => {
@@ -327,11 +346,16 @@ export const AppProvider = ({ children }) => {
       id: Date.now(), addr, actor: currentAccount.name,
       fund: fundSymbol, shares: sharesToRedeem, indicativeNav: tokenPrice, indicativeUsdc,
     }]);
-    addTransaction({ type: 'PENDING_RED', actor: currentAccount.name, addr,
+    const txId = addTransaction({ type: 'PENDING_RED', actor: currentAccount.name, addr,
       fund: fundSymbol, amount: indicativeUsdc,
       details: `PENDING — ${sharesToRedeem.toLocaleString()} tokens tendered (indicative: ~$${indicativeUsdc.toLocaleString(undefined, { maximumFractionDigits: 0 })} @ $${tokenPrice.toFixed(2)}/token)`,
     });
     if (accountKey) triggerAnimation(accountKey, fundSymbol.toLowerCase(), 'redeem');
+
+    // Dual-write: fire real blockchain transaction in background
+    blockchain.redeem(addr, fundSymbol, sharesToRedeem)
+      .then(({ txHash }) => updateTransactionHash(txId, txHash))
+      .catch(err => console.warn('[blockchain] redeem failed:', err.message));
   };
 
   // ---------- NAV Strike — called from wizard step 4 ----------
@@ -519,7 +543,7 @@ export const AppProvider = ({ children }) => {
     usdcBalances, investorHoldings,
     poolCash, fundHoldings,
     pendingSubscriptions, pendingRedemptions, pendingCash,
-    transactions, addTransaction,
+    transactions, addTransaction, updateTransactionHash,
     subscribeFund, redeemFund,
     processNavStrike, applyInternalNetting, executeExternalTrades,
     rebalanceNeeds, setRebalanceNeeds,

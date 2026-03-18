@@ -22,6 +22,8 @@ cleanup() {
         kill $FRONTEND_PID 2>/dev/null
         echo -e "${GREEN}✓ Frontend stopped${NC}"
     fi
+    docker compose down 2>/dev/null
+    echo -e "${GREEN}✓ Blockscout stopped${NC}"
     exit 0
 }
 
@@ -58,8 +60,17 @@ else
     exit 1
 fi
 
-# Step 3: Start frontend
-echo -e "${BLUE}[3/3]${NC} Starting frontend application..."
+# Step 3: Start Blockscout block explorer
+echo -e "${BLUE}[3/4]${NC} Starting Blockscout block explorer..."
+docker compose up -d 2>/dev/null
+if [ $? -eq 0 ]; then
+    echo -e "${GREEN}✓ Blockscout starting (takes ~2 min to index)${NC}\n"
+else
+    echo -e "${YELLOW}⚠ Blockscout failed to start (Docker may not be running)${NC}\n"
+fi
+
+# Step 4: Start frontend
+echo -e "${BLUE}[4/4]${NC} Starting frontend application..."
 cd frontend
 npm run dev &
 FRONTEND_PID=$!
@@ -69,6 +80,7 @@ echo -e "\n${GREEN}========================================${NC}"
 echo -e "${GREEN}   🚀 Genesis Platform is Running!${NC}"
 echo -e "${GREEN}========================================${NC}"
 echo -e "${BLUE}Blockchain:${NC} http://127.0.0.1:8545"
+echo -e "${BLUE}Explorer:${NC}   http://localhost (Blockscout)"
 echo -e "${BLUE}Frontend:${NC}   http://localhost:5173"
 echo -e "\n${YELLOW}Press Ctrl+C to stop all services${NC}\n"
 

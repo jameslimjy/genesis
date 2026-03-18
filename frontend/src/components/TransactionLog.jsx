@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import ExplorerLink from './explorer/ExplorerLink';
 
 // TransactionLog — Displays transaction history with optional address filtering
 // Pass filterAddress to show only that user's transactions; null shows all fund activity
@@ -66,6 +67,11 @@ export default function TransactionLog({ filterAddress }) {
               <div style={{ color: '#4169e1' }}>AMOUNT: ${tx.amount.toLocaleString()}</div>
             )}
             {tx.details && <div style={{ color: '#3152b8' }}>{tx.details}</div>}
+            {tx.txHash && (
+              <div style={{ fontSize: '0.58rem', color: '#3a5a8a', marginTop: '0.2rem' }}>
+                TX: <ExplorerLink type="tx" value={tx.txHash} style={{ fontSize: '0.58rem' }} />
+              </div>
+            )}
           </div>
         ))}
 

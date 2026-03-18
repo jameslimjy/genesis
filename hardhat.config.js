@@ -16,7 +16,8 @@ module.exports = {
     hardhat: {
       chainId: 31337,
       mining: {
-        auto: true
+        auto: true,
+        interval: 1000
       }
     }
   },

@@ -1,5 +1,8 @@
 import { useApp } from '../context/AppContext';
 
+// Blockscout explorer URL (runs locally via Docker Compose)
+const BLOCKSCOUT_URL = 'http://localhost';
+
 // Header — Genesis branding, tab switcher, investor selector, and day simulation controls
 export default function Header() {
   const {
@@ -40,6 +43,7 @@ export default function Header() {
         <div className="flex" style={{ gap: '0.5rem' }}>
           <TabButton label="INVESTOR"     active={activeTab === 'investor'}     onClick={() => setActiveTab('investor')} />
           <TabButton label="FUND MANAGER" active={activeTab === 'fundManager'}  onClick={() => setActiveTab('fundManager')} />
+          <TabButton label="EXPLORER"     active={false} onClick={() => window.open(BLOCKSCOUT_URL, '_blank')} />
         </div>
 
         {/* Right: context info + day controls — right-aligned inside its 1fr column */}
